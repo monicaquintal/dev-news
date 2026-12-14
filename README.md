@@ -113,7 +113,7 @@ Observações:
 { "name": "Tecnoblog", "url": "https://tecnoblog.net/feed/", "category": "geral", "lang": "pt" }
 ```
 
-- `category`: `dev`, `seguranca`, `geral` (aparece como "Tecnologia" no site) ou `baixada`.
+- `category`: `dev`, `ia`, `seguranca`, `geral` (aparece como "Tecnologia" no site) ou `baixada`.
 - `lang`: `pt` ou `en`. Só os títulos em `en` são traduzidos.
 - `filter` (opcional): expressão regular; só entram itens cujo título ou resumo combinem. Use `"filterOn": "title"` para olhar só o título. Também aceita um padrão nomeado de `filters.json`, como `"@tech"`.
 - `region` (opcional): expressão regular (ou `"@regiao"`) que o título também precisa ter.

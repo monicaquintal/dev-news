@@ -1,8 +1,8 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const list = $("#list");
-  const COLORS = { dev: "var(--dev)", seguranca: "var(--seguranca)", geral: "var(--geral)", baixada: "var(--baixada)" };
-  const LABELS = { dev: "Dev", seguranca: "Segurança", geral: "Tecnologia", baixada: "Baixada Santista" };
+  const COLORS = { dev: "var(--dev)", ia: "var(--ia)", seguranca: "var(--seguranca)", geral: "var(--geral)", baixada: "var(--baixada)" };
+  const LABELS = { dev: "Dev", ia: "IA", seguranca: "Segurança", geral: "Tecnologia", baixada: "Baixada Santista" };
   const state = { cat: "all", lang: "all", q: "", days: 0, topics: new Set(), items: [] };
   const MAX_LATER = 300;
   const BOOKMARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>';

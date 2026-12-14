@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const MAX_ITEMS = 200;
+const MAX_ITEMS = 300;
+const MIN_PER_SOURCE = 3; // garante espaço a quem publica pouco, para não ser engolido pelo volume dos outros
 const PER_SOURCE = 15;
 const REGIONAL_LIMIT = 40; // notícias da Baixada Santista mantidas, além das MAX_ITEMS
 const MAX_AGE_DAYS = 10;
@@ -194,7 +195,8 @@ async function main() {
   const results = await Promise.all(
     sources.map(async (src) => {
       try {
-        const xml = await get(src.url, FEED_TIMEOUT);
+        // uma segunda tentativa cobre falhas de rede passageiras
+        const xml = await get(src.url, FEED_TIMEOUT).catch(() => get(src.url, FEED_TIMEOUT));
         let items = parseFeed(xml, src);
         if (src.filter) {
           const re = new RegExp(pattern(src.filter), "i");
@@ -237,7 +239,15 @@ async function main() {
   });
   // a seção regional tem cota própria, para não ser engolida pelo volume das fontes globais
   const regional = deduped.filter((i) => i.category === "baixada").slice(0, REGIONAL_LIMIT);
-  const all = [...deduped.filter((i) => i.category !== "baixada").slice(0, MAX_ITEMS), ...regional]
+  const global = deduped.filter((i) => i.category !== "baixada");
+  const perSource = new Map();
+  const reserved = new Set(global.filter((i) => {
+    const n = perSource.get(i.source) || 0;
+    perSource.set(i.source, n + 1);
+    return n < MIN_PER_SOURCE;
+  }));
+  const fill = global.filter((i) => !reserved.has(i)).slice(0, Math.max(0, MAX_ITEMS - reserved.size));
+  const all = [...reserved, ...fill, ...regional]
     .sort((a, b) => b.date.localeCompare(a.date));
 
   // imagem e resumo faltantes, lidos da própria página (regionais primeiro; páginas do Google Notícias não servem)
