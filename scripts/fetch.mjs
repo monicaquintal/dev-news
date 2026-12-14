@@ -10,6 +10,7 @@ const MIN_PER_SOURCE = 3; // garante espaço a quem publica pouco, para não ser
 const PER_SOURCE = 15;
 const REGIONAL_LIMIT = 40; // notícias da Baixada Santista mantidas, além das MAX_ITEMS
 const MAX_AGE_DAYS = 10;
+const REGIONAL_MAX_AGE_DAYS = 30; // a região produz pouca notícia de tecnologia, muitas em torno de eventos
 const FEED_TIMEOUT = 15000;
 const OG_TIMEOUT = 6000;
 const OG_LIMIT = 80; // máximo de páginas consultadas atrás de imagem e resumo faltantes
@@ -106,6 +107,8 @@ function parseFeed(xml, src) {
       if (veiculo) {
         name = veiculo;
         if (title.endsWith(` - ${veiculo}`)) finalTitle = title.slice(0, -(veiculo.length + 3));
+        // alguns veículos vêm com separador sobrando no nome ("Prefeitura de Santos |")
+        name = veiculo.replace(/[\s|·–-]+$/, "") || veiculo;
       }
       summary = "";
     }
@@ -176,6 +179,8 @@ const normTitle =(t) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 async function main() {
   const sources = JSON.parse(await readFile(resolve(ROOT, "sources.json"), "utf8"));
   const cutoff = Date.now() - MAX_AGE_DAYS * 864e5;
+  const regionalCutoff = Date.now() - REGIONAL_MAX_AGE_DAYS * 864e5;
+  const cutoffFor = (category) => (category === "baixada" ? regionalCutoff : cutoff);
   const status = [];
 
   // bloqueio de propaganda/ofertas (filters.json): regex no título e na URL
@@ -200,11 +205,12 @@ async function main() {
   };
 
   // notícias regionais guardadas das coletas anteriores: os feeds locais publicam muito
-  // e a manchete de tecnologia sai do feed em um ou dois dias, antes da janela de MAX_AGE_DAYS
+  // e a manchete de tecnologia sai do feed em um ou dois dias, antes da janela de REGIONAL_MAX_AGE_DAYS
   const regionalPath = resolve(ROOT, ".cache/regional.json");
   let kept = [];
   try { kept = JSON.parse(await readFile(regionalPath, "utf8")); } catch {}
-  kept = kept.filter((i) => i.category === "baixada" && +new Date(i.date) >= cutoff && !isAd(i));
+  kept = kept.filter((i) => i.category === "baixada" && +new Date(i.date) >= regionalCutoff && !isAd(i));
+  for (const i of kept) i.source = i.source.replace(/[\s|·–-]+$/, "") || i.source;
   const fromCache = new WeakSet(kept);
 
   const results = await Promise.all(
@@ -228,7 +234,7 @@ async function main() {
         const before = items.length;
         items = items.filter((i) => !isAd(i));
         blocked += before - items.length;
-        items = items.filter((i) => +new Date(i.date) >= cutoff && +new Date(i.date) <= Date.now() + 36e5)
+        items = items.filter((i) => +new Date(i.date) >= cutoffFor(src.category) && +new Date(i.date) <= Date.now() + 36e5)
           .sort((a, b) => b.date.localeCompare(a.date))
           .slice(0, PER_SOURCE);
         status.push(`ok   ${src.name}: ${items.length}`);

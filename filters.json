@@ -1,8 +1,8 @@
 {
   "patterns": {
-    "tech": "tecnolog|inova[çc]|startup|digital|software|aplicativo|\\bapp\\b|intelig[êe]ncia artificial|\\bIA\\b|ciber|hacker|backup|internet|\\b5G\\b|fibra [óo]tica|drone|rob[ôo]|inform[áa]tica|\\bTI\\b|data ?center|wi-?fi|conectividade|eletr[ôo]nic|hackathon|cidade inteligente|parque tecnol",
-    "regiao": "santista|guaruj[áa]|vicente de carvalho|cubat[ãa]o|s[ãa]o vicente|praia grande|bertioga|peru[íi]be|itanha[ée]m|mongagu[áa]|baixada(?! fluminense)|litoral (paulista|sul de s[ãa]o paulo|norte de s[ãa]o paulo|de sp|sul de sp|norte de sp)|porto de santos|\\bfatec\\b|\\betec\\b",
-    "games": "\\bgames?\\b|\\bgaming\\b|\\bgamers?\\b|videogames?|video games?|(?<!em )\\bjogos?\\b|jogadores|gameplay|playstation|\\bps[45]\\b|xbox|nintendo|\\bswitch 2\\b|\\bsteam\\b|\\bgta\\b|\\btrailer\\b|\\bdlc\\b|e-?sports?|game awards|\\btga\\b|\\bconsoles?\\b|\\bremaster|\\bremake\\b",
+    "tech": "tecnolog|inova[çc]|startup|digital|software|aplicativo|\\bapp\\b|intelig[êe]ncia artificial|\\bIA\\b|ciber|hacker|backup|internet|\\b5G\\b|fibra [óo]tica|drone|rob[ôo]|inform[áa]tica|\\bTI\\b|data ?center|wi-?fi|conectividade|eletr[ôo]nic|hackathon|cidade inteligente|parque tecnol|\\btech\\b|\\bhack\\b|reconhecimento facial|c[âa]meras? (inteligentes|de monitoramento|para identificar)|videomonitoramento|patinetes? el[ée]tric|(carros?|ve[íi]culos?|[ôo]nibus) el[ée]tric|eletrifica[çc]|sensores|golpes? (no|do|via|pelo) pix|sites? falsos",
+    "regiao": "santista|guaruj[áa]|vicente de carvalho|cubat[ãa]o|s[ãa]o vicente|praia grande|bertioga|peru[íi]be|itanha[ée]m|mongagu[áa]|baixada(?! fluminense)|litoral (paulista|sul de s[ãa]o paulo|norte de s[ãa]o paulo|de sp|sul de sp|norte de sp)|porto de santos|unisanta|unisantos|unimes|fatec rubens lara|pg tech|porto hack|parque tecnol[óo]gico de santos",
+    "games": "\\bgames?\\b|\\bgaming\\b|\\bgamers?\\b|videogames?|video games?|(?<!em )\\bjogos?\\b|jogadores|gameplay|playstation|\\bps[45]\\b|xbox|nintendo|\\bswitch 2\\b|\\bsteam\\b|\\bgta\\b|\\btrailer\\b|\\bdlc\\b|e-?sports?|game awards|\\btga\\b|\\bconsoles?\\b|\\bremaster|\\bremake\\b|counter-strike|\\bcs2\\b|valorant|fortnite|minecraft|roblox|league of legends|hogwarts legacy|pok[ée]mon|major de cs|\\bcs:? ?go\\b",
     "regiaoCase": "\\b(em|de|para|no|na|à|até|a) Santos\\b(?! [A-ZÁÉÍÓÚÂÊÔÃÕÇ])|^Santos\\b(?! [A-ZÁÉÍÓÚÂÊÔÃÕÇ])|\\bSantos ?(\\(SP\\)|/SP|-SP)|\\bAPS\\b"
   },
   "topics": [
@@ -21,10 +21,10 @@
     "mercado ?livre|magalu|magazine luiza|shopee|aliexpress|americanas|amazon prime|prime day|kabum",
     "black (friday|november)|cyber monday|\\b11\\.11\\b|\\b12\\.12\\b",
     "cupo(m|ns)|\\bofertas?\\b|promo(ç|c)(ão|ões|ao|oes)|descontos?|\\d+ ?% ?off|\\boff\\b",
-    "(cai|caiu|cair|queda)( de| no)? pre(ç|c)o|menor pre(ç|c)o|metade do pre(ç|c)o|quanto vale pagar",
+    "(cai|caiu|cair|queda|derruba|despenca)( de| no)? pre(ç|c)o|menor pre(ç|c)o|metade do pre(ç|c)o|quanto vale pagar",
     "melhor(es)? .{0,40} em 20\\d\\d|para comprar|vale a pena comprar|onde comprar",
     "futebol|football|soccer|brasileir[ãa]o|libertadores|copa do (brasil|mundo)|world cup|campeonato|premier league|champions league|sele[çc][ãa]o brasileira|amistoso|escala[çc](ão|ões)|onde assistir|jogos de hoje|rodada d[oa]|\\b(flamengo|corinthians|palmeiras|vasco|botafogo|fluminense|gr[êe]mio)\\b|santos fc|vila belmiro|neymar|cristiano ronaldo|messi|santos (futebol clube|f\\.?c\\.?)\\b|presid[êe]ncia do santos|elei[çc](ão|ões) (do|no) santos|santos realiza.{0,20}elei[çc]|peixe praiano|alvinegro praiano|s[ãa]o paulo fc|\\bspfc\\b|tim[ãa]o|verd[ãa]o|meng[ãa]o|paulist[ãa]o|sul-americana|mundial de clubes|copa am[ée]rica|\\bcbf\\b|goleiro|zagueiro|centroavante|artilheiro|\\bgols\\b|golaço|goleada|\\bpênalti|\\btorcid(a|as|ores)\\b|\\bestádio\\b|\\bpremier league\\b|la liga|bundesliga|serie a italiana|\\bmls\\b",
     "\\bdeals?\\b|\\bcoupons?\\b|\\bdiscounts?\\b|\\bon sale\\b|\\bsales? (is|are) live"
   ],
-  "blockUrl": ["/(ofertas?|cupons?|promocoes|promocao|deals)(/|$)"]
+  "blockUrl": ["/(ofertas?|cupons?|promocoes|promocao|deals)(/|$)", "techtudo\\.com\\.br/(listas|guia)/"]
 }
