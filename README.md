@@ -9,7 +9,7 @@ Agregador leve de notícias de tecnologia: desenvolvimento, segurança da inform
 - **Subtítulo em português** abaixo do título das notícias em inglês (tradução offline).
 - Botão de filtros (ao lado da busca) com **período** (24 h, 3 dias, 7 dias ou tudo) e **assuntos** (IA, Vulnerabilidades, Ataques e vazamentos, Privacidade, Cloud e DevOps, Código e open source, Celulares e apps, Hardware e chips, Games, Mercado e negócios). Dá para marcar mais de um assunto.
 - **Ler mais tarde:** o marcador no canto da foto guarda a notícia, e a aba "Ler mais tarde" (com contador) lista as salvas. Cada item guarda uma cópia do card, então continua lá mesmo depois de sair do site (que só mantém os últimos 10 dias). Os dados ficam apenas no navegador do aparelho, sem sincronizar entre celular e computador; use **Exportar** e **Importar** (na própria aba) para levar a lista de um aparelho a outro ou fazer cópia de segurança. Limite de 300 itens.
-- Filtros por categoria (Dev, Segurança, Tecnologia e **Baixada Santista**) e idioma (PT, EN), e busca por texto.
+- Filtros por categoria (Dev, IA, Segurança, Tecnologia e **Baixada Santista**) e idioma (PT, EN), e busca por texto.
 - Tema claro ou escuro automático, conforme o celular.
 - Notícias já abertas ficam esmaecidas.
 - Funciona offline com a última lista carregada.
@@ -19,12 +19,15 @@ Agregador leve de notícias de tecnologia: desenvolvimento, segurança da inform
 
 | Categoria | Fontes |
 |---|---|
-| Tecnologia (Brasil) | Tecnoblog, Canaltech, Olhar Digital, TecMundo, g1 Tecnologia\*, UOL Tilt\* |
-| Segurança | CERT.br, BleepingComputer, Krebs on Security, The Hacker News, Dark Reading, Schneier on Security, CISA Alerts, Project Zero |
-| Desenvolvimento | Hacker News, Lobsters, InfoQ, GitHub Blog, DEV Community, Pragmatic Engineer |
-| Tecnologia (EN) | Ars Technica, The Verge, TechCrunch, The Register, MIT Technology Review |
+| Tecnologia (Brasil) | Tecnoblog, Canaltech, Olhar Digital, TecMundo, g1 Tecnologia\*, UOL Tilt\*, Convergência Digital, Mobile Time, Startups.com.br, Manual do Usuário, Núcleo Jornalismo, Meio Bit, Showmetech |
+| Segurança | CERT.br, CISO Advisor, Minuto da Segurança, BleepingComputer, Krebs on Security, The Hacker News, Dark Reading, Schneier on Security, CISA Alerts, Project Zero, SecurityWeek, The Record, SANS ISC, Troy Hunt |
+| Desenvolvimento | iMasters, Diolinux, Hacker News, Lobsters, InfoQ, GitHub Blog, DEV Community, Pragmatic Engineer, Simon Willison, LWN, Cloudflare Blog, Stack Overflow Blog, Martin Fowler, Rust Blog, Changelog |
+| IA | Hugging Face Blog, OpenAI News, Google AI, Import AI |
+| Tecnologia (EN) | Ars Technica, The Verge, TechCrunch, The Register, MIT Technology Review, 404 Media, Rest of World, Wired, Engadget |
 
-**Baixada Santista** (aba própria, em laranja): g1 Santos e Região, Santa Portal, Jornal da Orla e duas buscas do Google Notícias (tecnologia e inovação na região), que cobrem A Tribuna, Diário do Litoral, THMais, Portogente e outros. Só entram notícias com termo de tecnologia no **título** (hacker, ciber, inovação, startup, IA, internet...). Os portais A Tribuna e Diário do Litoral bloqueiam leitores automáticos, por isso aparecem apenas via Google Notícias. As notícias do Google Notícias não trazem foto nem resumo.
+**Baixada Santista** (aba própria, em laranja): g1 Santos e Região, Santa Portal, Jornal da Orla, Diário do Litoral, BS9, Costa Norte, Boqnews, Juicy Santos, Prefeitura de Santos, Prefeitura de Guarujá, Porto de Santos (APS) e duas buscas do Google Notícias (tecnologia e inovação na região), que cobrem A Tribuna, THMais, Portogente e outros. Só entram notícias com termo de tecnologia no **título** (hacker, ciber, inovação, startup, IA, internet...). Diário do Litoral, BS9, Costa Norte e as buscas do Google Notícias também publicam notícias nacionais, por isso exigem ainda o nome de uma cidade da região no título. A Tribuna bloqueia leitores automáticos e aparece apenas via Google Notícias. As notícias do Google Notícias não trazem foto nem resumo.
+
+Os veículos locais publicam dezenas de notícias por dia, e uma manchete de tecnologia sai do feed em um ou dois dias. Por isso as notícias regionais ficam guardadas em `.cache/regional.json` entre uma coleta e outra e continuam no site pelos 10 dias da janela, mesmo depois de sumirem do feed.
 
 \* Fontes generalistas: passam por um filtro de palavras-chave para manter só o que é de tecnologia.
 
@@ -37,7 +40,7 @@ sources.json ──> scripts/fetch.mjs ──> public/news.json ──> public/ 
 ```
 
 1. `scripts/fetch.mjs` lê os feeds RSS/Atom de `sources.json`, em paralelo. Uma fonte fora do ar não derruba as outras.
-2. Normaliza cada item (título, link, fonte, categoria, data, resumo e imagem), remove duplicados e mantém os 200 mais recentes dos últimos 10 dias.
+2. Normaliza cada item (título, link, fonte, categoria, data, resumo e imagem), remove duplicados e mantém as 300 mais recentes dos últimos 10 dias, garantindo as 3 mais recentes de cada fonte para que quem publica pouco não seja engolido pelo volume dos outros. A seção da Baixada Santista tem cota própria de 40 notícias.
 3. O resumo vem do feed, sem HTML e cortado em cerca de 280 caracteres. Quando o feed não traz resumo (como no Hacker News), o coletor lê a descrição da página da notícia (`og:description`). Notícias do Google Notícias seguem sem resumo, porque o endereço delas é um redirecionamento.
 4. A imagem vem do feed. Quando falta, o coletor tenta o `og:image` da página da notícia. Só a URL é guardada; a imagem carrega sob demanda no celular. A leitura das páginas é limitada a 80 por coleta (`OG_LIMIT`).
 5. `scripts/translate.py` traduz os títulos **e os resumos** em inglês com o modelo offline Argos (via `ctranslate2`, sem torch), frase a frase. O card mostra o resumo em português para essas notícias. As traduções ficam em cache em `.cache/`, então cada coleta traduz só o que é novo.
@@ -116,11 +119,11 @@ Observações:
 - `category`: `dev`, `ia`, `seguranca`, `geral` (aparece como "Tecnologia" no site) ou `baixada`.
 - `lang`: `pt` ou `en`. Só os títulos em `en` são traduzidos.
 - `filter` (opcional): expressão regular; só entram itens cujo título ou resumo combinem. Use `"filterOn": "title"` para olhar só o título. Também aceita um padrão nomeado de `filters.json`, como `"@tech"`.
-- `region` (opcional): expressão regular (ou `"@regiao"`) que o título também precisa ter.
+- `region` (opcional): expressão regular (ou `"@regiao"`) que o título também precisa ter. Um padrão nomeado pode ter um par `<nome>Case`, testado diferenciando maiúsculas: `patterns.regiaoCase` aceita "Santos" só como cidade ("em Santos", "Porto de Santos", "Santos (SP)"), e não como sobrenome ("Silvio Santos").
 - `exclude` (opcional): descarta itens cujo título combine.
 - `googleNews` (opcional): marque `true` para feeds do Google Notícias (o veículo vem do próprio feed).
 
-Para ampliar a seção regional (outras cidades, outros assuntos), edite `patterns.regiao` e `patterns.tech` em `filters.json`, ou adicione uma busca do Google Notícias em `sources.json`.
+Para ampliar a seção regional (outras cidades, outros assuntos), edite `patterns.regiao`, `patterns.regiaoCase` e `patterns.tech` em `filters.json`, ou adicione uma busca do Google Notícias em `sources.json`.
 
 **Bloquear assuntos indesejados (propagandas, ofertas e futebol):** edite `filters.json`. São listas de expressões regulares (sem diferenciar maiúsculas de minúsculas):
 

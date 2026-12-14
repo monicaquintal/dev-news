@@ -191,6 +191,21 @@ async function main() {
   let named = {};
   try { named = JSON.parse(await readFile(resolve(ROOT, "filters.json"), "utf8")).patterns || {}; } catch {}
   const pattern = (p) => (p.startsWith("@") ? named[p.slice(1)] ?? "$^" : p);
+  // um padrão nomeado pode ter um par "<nome>Case", testado diferenciando maiúsculas
+  // (ex.: "Santos" cidade x sobrenome); basta um dos dois combinar
+  const matcher = (p) => {
+    const re = new RegExp(pattern(p), "i");
+    const cs = p.startsWith("@") && named[p.slice(1) + "Case"] ? new RegExp(named[p.slice(1) + "Case"]) : null;
+    return (text) => re.test(text) || (cs ? cs.test(text) : false);
+  };
+
+  // notícias regionais guardadas das coletas anteriores: os feeds locais publicam muito
+  // e a manchete de tecnologia sai do feed em um ou dois dias, antes da janela de MAX_AGE_DAYS
+  const regionalPath = resolve(ROOT, ".cache/regional.json");
+  let kept = [];
+  try { kept = JSON.parse(await readFile(regionalPath, "utf8")); } catch {}
+  kept = kept.filter((i) => i.category === "baixada" && +new Date(i.date) >= cutoff && !isAd(i));
+  const fromCache = new WeakSet(kept);
 
   const results = await Promise.all(
     sources.map(async (src) => {
@@ -199,12 +214,12 @@ async function main() {
         const xml = await get(src.url, FEED_TIMEOUT).catch(() => get(src.url, FEED_TIMEOUT));
         let items = parseFeed(xml, src);
         if (src.filter) {
-          const re = new RegExp(pattern(src.filter), "i");
-          items = items.filter((i) => re.test(src.filterOn === "title" ? i.title : `${i.title} ${i.summary}`));
+          const match = matcher(src.filter);
+          items = items.filter((i) => match(src.filterOn === "title" ? i.title : `${i.title} ${i.summary}`));
         }
         if (src.region) {
-          const rr = new RegExp(pattern(src.region), "i");
-          items = items.filter((i) => rr.test(i.title));
+          const match = matcher(src.region);
+          items = items.filter((i) => match(i.title));
         }
         if (src.exclude) {
           const ex = new RegExp(src.exclude, "i");
@@ -228,8 +243,11 @@ async function main() {
   // dedupe por URL e título
   const seenUrl = new Set();
   const seenTitle = new Set();
-  // gnews por último na ordenação, para que o feed direto (com imagem) vença o duplicado
-  const deduped = results.flat().sort((a, b) => b.date.localeCompare(a.date) || (a.gnews ? 1 : 0) - (b.gnews ? 1 : 0)).filter((i) => {
+  // gnews por último na ordenação, para que o feed direto (com imagem) vença o duplicado;
+  // entre iguais, vence o guardado, que já tem imagem e resumo
+  const deduped = [...results.flat(), ...kept].sort((a, b) =>
+    b.date.localeCompare(a.date) || (a.gnews ? 1 : 0) - (b.gnews ? 1 : 0) || fromCache.has(b) - fromCache.has(a)
+  ).filter((i) => {
     const u = i.url.replace(/[?#].*$/, "").replace(/\/$/, "");
     const t = normTitle(i.title);
     if (seenUrl.has(u) || seenTitle.has(t)) return false;
@@ -293,14 +311,17 @@ async function main() {
   try { defs = JSON.parse(await readFile(resolve(ROOT, "filters.json"), "utf8")).topics || []; } catch {}
   const compiled = defs.map((t) => ({ id: t.id, re: new RegExp(t.re, "i"), cs: t.reCase ? new RegExp(t.reCase) : null }));
   for (const i of all) {
+    delete i.topics; // o item pode vir do cache regional, com etiquetas antigas
     const text = `${i.title} ${i.summary}`;
     const tags = compiled.filter((t) => t.re.test(text) || (t.cs && t.cs.test(text))).map((t) => t.id);
     if (tags.length) i.topics = tags;
   }
 
+  await writeFile(regionalPath, JSON.stringify(all.filter((i) => i.category === "baixada")));
   await writeFile(resolve(ROOT, "public/news.json"), JSON.stringify({ updated: new Date().toISOString(), topics: defs.map(({ id, label }) => ({ id, label })), items: all }));
   console.log(status.sort().join("\n"));
   console.log(`\n${blocked} itens bloqueados por filters.json (propaganda, ofertas, futebol)`);
+  console.log(`${all.filter((i) => fromCache.has(i)).length} notícias regionais vieram de coletas anteriores`);
   console.log(`${all.length} notícias, ${all.filter((i) => i.image).length} com imagem, ${all.filter((i) => i.summary).length} com resumo`);
 }
 
