@@ -58,7 +58,7 @@ public/
   sw.js, manifest.webmanifest      PWA (offline e instalação)
   icon.svg, icon-*.png, apple-touch-icon.png   logo e ícones (gerados por scripts/make-icons.py)
   news.json                        gerado, não vai para o git
-.github/workflows/update.yml       atualiza e publica a cada 2 horas
+.github/workflows/update.yml       atualiza e publica a cada 30 minutos
 ```
 
 ## Requisitos
@@ -101,12 +101,12 @@ Se mudar o código do site e a versão antiga continuar aparecendo, force a atua
 3. O push dispara o workflow `.github/workflows/update.yml`. Acompanhe na aba **Actions**. O site fica em `https://SEU-USUARIO.github.io/dev-news/`.
 4. No celular, abra o link e use **Adicionar à tela inicial**.
 
-O workflow roda a cada 2 horas, gera o `news.json` e publica o site. A primeira execução demora mais (instala as dependências e baixa o modelo); as seguintes usam o cache.
+O workflow roda a cada 30 minutos, gera o `news.json` e publica o site. A primeira execução demora mais (instala as dependências e baixa o modelo); as seguintes usam o cache.
 
 Observações:
 
 - O GitHub desativa workflows agendados depois de 60 dias sem atividade no repositório. Se as notícias pararem de atualizar, reative o workflow na aba Actions ou faça um commit.
-- O horário do `cron` pode atrasar alguns minutos em horários de pico.
+- O agendamento do GitHub não tem garantia: em horários de carga ele atrasa ou descarta execuções. Com o `cron` a cada 2 horas, rodavam só 1 a 3 por dia, com intervalos de até 24 horas. Por isso o agendamento é a cada 30 minutos: mesmo com descartes, sobram mais execuções. Para um horário garantido, um serviço externo pode disparar o workflow pela API (`workflow_dispatch`).
 
 ## Personalização
 

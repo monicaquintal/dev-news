@@ -2,7 +2,10 @@ name: Atualizar notícias e publicar
 
 on:
   schedule:
-    - cron: "23 */2 * * *"
+    # o GitHub descarta boa parte das execuções agendadas em horários de carga
+    # (com "a cada 2 horas" rodavam só 1 a 3 por dia); agendar a cada 30 minutos,
+    # fora da virada da hora, dá mais chances de rodar
+    - cron: "7,37 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
