@@ -222,8 +222,8 @@ async function main() {
           items = items.filter((i) => match(i.title));
         }
         if (src.exclude) {
-          const ex = new RegExp(src.exclude, "i");
-          items = items.filter((i) => !ex.test(i.title));
+          const match = matcher(src.exclude);
+          items = items.filter((i) => !match(i.title));
         }
         const before = items.length;
         items = items.filter((i) => !isAd(i));
