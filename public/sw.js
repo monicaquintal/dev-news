@@ -1,4 +1,4 @@
-const CACHE = "devnews-v7";
+const CACHE = "devnews-v8";
 const SHELL = ["./", "index.html", "app.js", "style.css", "icon.svg", "icon-192.png", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

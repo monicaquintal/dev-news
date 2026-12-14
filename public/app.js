@@ -312,6 +312,32 @@
       list.replaceChildren(el("p", "empty", "Não foi possível carregar as notícias."));
     }
   }
+  // tema: automático (segue o aparelho), claro ou escuro; a escolha fica salva no navegador
+  const THEMES = ["auto", "light", "dark"];
+  const THEME_NAMES = { auto: "automático", light: "claro", dark: "escuro" };
+  const THEME_BAR = { light: "#f6f7fb", dark: "#0a0e1a" };
+  const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
+  function applyTheme(t, announce) {
+    const root = document.documentElement;
+    if (t === "auto") delete root.dataset.theme;
+    else root.dataset.theme = t;
+    metas.forEach((m) => { m.content = t === "auto" ? (m.media.includes("dark") ? THEME_BAR.dark : THEME_BAR.light) : THEME_BAR[t]; });
+    const btn = $("#theme");
+    btn.querySelectorAll("svg").forEach((s) => s.toggleAttribute("hidden", s.dataset.t !== t));
+    const label = `Tema: ${THEME_NAMES[t]}`;
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+    if (announce) toast(label);
+  }
+  let theme = "auto";
+  try { theme = THEMES.includes(localStorage.getItem("theme")) ? localStorage.getItem("theme") : "auto"; } catch {}
+  applyTheme(theme);
+  $("#theme").addEventListener("click", () => {
+    theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    try { theme === "auto" ? localStorage.removeItem("theme") : localStorage.setItem("theme", theme); } catch {}
+    applyTheme(theme, true);
+  });
+
   updateLaterCount();
   load();
   document.addEventListener("visibilitychange", () => { if (!document.hidden && state.items.length) load(); });
